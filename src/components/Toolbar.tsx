@@ -1,17 +1,20 @@
-import { Button, TextField } from '@mui/material';
+import { Button, TextField } from "@mui/material";
 
-import React from 'react';
+import React from "react";
 
 interface ToolbarProps {
   onSearch: (keyword: string) => void;
+  isShow: (key: string) => void;
 }
 
-const Toolbar: React.FC<ToolbarProps> = ({ onSearch }) => {
-  const [keyword, setKeyword] = React.useState('');
-
+const Toolbar: React.FC<ToolbarProps> = ({ onSearch, isShow }) => {
+  const [keyword, setKeyword] = React.useState("");
+  const handleClick = () => {
+    isShow("ON");
+  };
   return (
     <div className="flex justify-between mb-4">
-      <Button variant="contained" color="primary">
+      <Button variant="contained" color="primary" onClick={handleClick}>
         Thêm mới sinh viên
       </Button>
       <div className="flex gap-2">

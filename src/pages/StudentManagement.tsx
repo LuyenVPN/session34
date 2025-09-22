@@ -1,33 +1,61 @@
-import type { Student } from '../utils/types';
-import StudentForm from '../components/StudentForm';
-import StudentList from '../components/StudentList';
-import Toolbar from '../components/Toolbar';
-import { useState } from 'react';
+import { useDispatch, useSelector } from "react-redux";
+import { useState } from "react";
+import StudentForm from "../components/StudentForm";
+import StudentList from "../components/StudentList";
+import Toolbar from "../components/Toolbar";
+import type { Student } from "../utils/types";
+import { v4 as uuidv4 } from "uuid";
 
 const StudentManagement = () => {
-  const [students, setStudents] = useState<Student[]>([
-    { id: 'SV001', name: 'Nguyễn Văn A', age: 20, gender: 'Nam' },
-    { id: 'SV002', name: 'Nguyễn Văn B', age: 21, gender: 'Nữ' },
-    { id: 'SV003', name: 'Nguyễn Văn C', age: 19, gender: 'Nam' },
-  ]);
-
-  const handleAddStudent = (student: Student) => {
-    setStudents([...students, student]);
-  };
+  const dispatch = useDispatch();
+  const [toggle, setToggle] = useState<string>("OFF");
+  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+  const [searchKeyword, setSearchKeyword] = useState<string>("");
+  const students = useSelector((data: any) => data.students);
 
   const handleSearch = (keyword: string) => {
-    setStudents((prev) =>
-      prev.filter((s) => s.name.toLowerCase().includes(keyword.toLowerCase())),
-    );
+    setSearchKeyword(keyword.trim().toLowerCase());
   };
+
+  const isShow = (flag: string) => {
+    setToggle(flag);
+    if (flag === "OFF") setEditingStudent(null);
+  };
+
+  const handleEditStudent = (student: Student) => {
+    setEditingStudent(student);
+    setToggle("ON");
+  };
+
+  const handleAddOrUpdateStudent = (student: Student, isEdit: boolean) => {
+    if (isEdit) {
+      dispatch({ type: "UPDATE", payload: student });
+    } else {
+      dispatch({ type: "ADD", payload: { ...student, id: uuidv4() } });
+    }
+    setEditingStudent(null);
+    setToggle("OFF");
+  };
+
+ 
+  const filteredStudents = searchKeyword
+    ? students.filter((s: Student) =>
+        s.name.toLowerCase().includes(searchKeyword)
+      )
+    : students;
 
   return (
     <div className="flex gap-6 p-6">
       <div className="flex-1">
-        <Toolbar onSearch={handleSearch} />
-        <StudentList students={students} />
+        <Toolbar isShow={isShow} onSearch={handleSearch} />
+        <StudentList students={filteredStudents} onEdit={handleEditStudent} />
       </div>
-      <StudentForm onSubmit={handleAddStudent} />
+      <StudentForm
+        isShow={isShow}
+        toggle={toggle}
+        editingStudent={editingStudent}
+        onSubmit={handleAddOrUpdateStudent}
+      />
     </div>
   );
 };

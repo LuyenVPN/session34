@@ -6,27 +6,36 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-} from '@mui/material';
-
-import React from 'react';
-import type { Student } from '../utils/types';
+} from "@mui/material";
+import React from "react";
+import type { Student } from "../utils/types";
+import { useDispatch } from "react-redux";
 
 interface StudentListProps {
   students: Student[];
+  onEdit: (student: Student) => void;
 }
 
-const StudentList: React.FC<StudentListProps> = ({ students }) => {
+const StudentList: React.FC<StudentListProps> = ({ students, onEdit }) => {
+  const dispatch = useDispatch();
+
+  const handleDelete = (s: Student) => {
+    const ok = window.confirm("Co chac chan muon xoa?");
+    if (!ok) return;
+    dispatch({ type: "DELETE", payload: s.id });
+  };
+
   return (
     <TableContainer>
       <Table>
         <TableHead>
           <TableRow>
             <TableCell>#</TableCell>
-            <TableCell>Mã sinh viên</TableCell>
-            <TableCell>Tên sinh viên</TableCell>
-            <TableCell>Tuổi</TableCell>
-            <TableCell>Giới tính</TableCell>
-            <TableCell>Hành động</TableCell>
+            <TableCell>Ma sinh vien</TableCell>
+            <TableCell>Ten sinh vien</TableCell>
+            <TableCell>Tuoi</TableCell>
+            <TableCell>Gioi tinh</TableCell>
+            <TableCell>Hanh dong</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -42,15 +51,19 @@ const StudentList: React.FC<StudentListProps> = ({ students }) => {
                   <Button variant="contained" color="error">
                     Xem
                   </Button>
-                  <Button variant="contained" color="warning">
-                    Sửa
+                  <Button
+                    variant="contained"
+                    color="warning"
+                    onClick={() => onEdit(s)}
+                  >
+                    Sua
                   </Button>
                   <Button
                     variant="contained"
                     color="success"
-                    onClick={() => confirm('Bạn có chắc chắn muốn xóa không')}
+                    onClick={() => handleDelete(s)}
                   >
-                    Xóa
+                    Xoa
                   </Button>
                 </div>
               </TableCell>
